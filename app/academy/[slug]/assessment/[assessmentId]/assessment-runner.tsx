@@ -31,7 +31,8 @@ function optionsFor(question: Question): { value: string; label: string }[] {
 export default function AssessmentRunner({ assessmentId, questions, attempt: initialAttempt, initialAnswers }: Props) {
   const [attempt, setAttempt] = useState(initialAttempt);
   const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
-  const [busy, setBusy] = useState(false);\n  const [pendingSaves, setPendingSaves] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [pendingSaves, setPendingSaves] = useState(0);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<any>(null);
   const supabase = useMemo(() => createClient(), []);
