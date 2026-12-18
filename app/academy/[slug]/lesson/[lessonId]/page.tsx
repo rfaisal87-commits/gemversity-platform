@@ -39,6 +39,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
     redirect(`/academy/${slug}`);
   }
 
+  const learningObjectives = (lesson.learning_objectives ?? []) as string[];
+
   const { data: progress } = user && enrollment
     ? await supabase.from("lesson_progress").select("status,progress_percent").eq("lesson_id", lesson.id).eq("user_id", user.id).maybeSingle()
     : { data: null };
@@ -58,7 +60,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       </section>
       <section className="lesson-layout">
         <article className="lesson-main">
-          {lesson.learning_objectives.length > 0 ? <section className="lesson-objectives"><p className="eyebrow">LEARNING OBJECTIVES</p><ul>{lesson.learning_objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section> : null}
+          {learningObjectives.length > 0 ? <section className="lesson-objectives"><p className="eyebrow">LEARNING OBJECTIVES</p><ul>{learningObjectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section> : null}
           {lesson.body_markdown?.trim()
             ? <div className="lesson-reading" aria-label="Lesson content"><MarkdownContent content={lesson.body_markdown} /></div>
             : <div className="lesson-content-pending"><p className="eyebrow">CONTENT IN PREPARATION</p><h2>This lesson is being prepared.</h2><p>Our academic team is developing and reviewing the learning material and its references before publication.</p></div>}
