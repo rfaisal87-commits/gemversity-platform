@@ -19,6 +19,15 @@ const domains = [
   ["12", "Protect", "Promote provenance, disclosure, verification and trust."],
 ];
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Gemversity | Learn Diamonds, Gemstones, Gold & Jewellery",
+  description: "A global learning and knowledge ecosystem for the gems and jewellery industry. Explore diamond education, gemstone fundamentals, gold purity and professional resources.",
+  alternates: { canonical: "/" },
+  openGraph: { title: "Gemversity | Learn Diamonds, Gemstones, Gold & Jewellery", description: "Explore structured gems and jewellery education, technical knowledge and professional resources.", url: "/", type: "website" },
+};
+
 export default function Home() {
   return (
     <main>
