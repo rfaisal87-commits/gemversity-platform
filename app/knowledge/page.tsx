@@ -1,4 +1,5 @@
 import "../subpage.css";
+import Link from "next/link";
 
 const subjects = [
   { title: "Diamond knowledge", description: "Terminology, the 4Cs, grading concepts, treatments and disclosure.", tag: "DIAMONDS" },
@@ -10,15 +11,17 @@ const subjects = [
 export const metadata = {
   title: "Knowledge Library | Gemversity",
   description: "A source-led reference library for the global gems and jewellery industry.",
+  alternates: { canonical: "/knowledge" },
+  openGraph: { title: "Knowledge Library | Gemversity", description: "Source-led gems and jewellery reference material.", url: "/knowledge", type: "website" },
 };
 
 export default function KnowledgePage() {
   return (
     <main className="subpage">
       <header className="header">
-        <a className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></a>
-        <nav aria-label="Main navigation"><a href="/academy">Academy</a><a href="/knowledge">Knowledge</a><a href="/#ecosystem">Ecosystem</a></nav>
-        <a className="header-cta" href="/">Home</a>
+        <Link className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></Link>
+        <nav aria-label="Main navigation"><Link href="/academy">Academy</Link><Link href="/knowledge">Knowledge</Link><Link href="/#ecosystem">Ecosystem</Link></nav>
+        <Link className="header-cta" href="/">Home</Link>
       </header>
       <section className="subpage-hero">
         <p className="eyebrow">THE KNOWLEDGE LIBRARY</p>
