@@ -149,7 +149,7 @@ export default function AssessmentRunner({
       {attempt.requires_manual_review
         ? <p>Your responses include written answers. An instructor must review them before a final result can be issued.</p>
         : <p>Your result: <strong>{attempt.percentage ?? result?.percentage ?? "—"}%</strong></p>}
-      {attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}
+      {attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}\n      {attempt.instructor_feedback ? <div className="assessment-feedback"><p className="eyebrow">INSTRUCTOR FEEDBACK</p><p>{attempt.instructor_feedback}</p></div> : null}
     </section>;
   }
 
