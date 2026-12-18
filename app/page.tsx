@@ -44,19 +44,10 @@ export default function Home() {
           <div className="hero-buttons"><a className="btn btn-gold" href="/academy">Explore Gemversity <span>↗</span></a><a className="btn btn-outline" href="#how-it-works">How it works</a></div>
           <div className="hero-assurance"><span className="assurance-line" /> KNOWLEDGE FIRST. TRUST ALWAYS.</div>
         </div>
-        <div className="hero-art" aria-label="Abstract faceted gemstone artwork">
+        <div className="hero-art" aria-label="Gemologist examining a diamond in a professional gem laboratory">
           <div className="art-orbit art-orbit-one" /><div className="art-orbit art-orbit-two" />
           <div className="art-label art-label-top">GEMVERSITY / EST. FOR THE INDUSTRY</div>
-          <svg viewBox="0 0 520 520" role="img" aria-label="A sculptural faceted gemstone">
-            <defs><linearGradient id="stoneA" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4e8ca"/><stop offset="1" stopColor="#b18c4d"/></linearGradient><linearGradient id="stoneB" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7c39b"/><stop offset="1" stopColor="#725d3d"/></linearGradient><linearGradient id="stoneC" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff8e8"/><stop offset="1" stopColor="#c8ae7a"/></linearGradient></defs>
-            <polygon points="260,34 405,116 450,270 260,476 70,270 115,116" fill="#bda77e" stroke="#e8d8b5" strokeWidth="2"/>
-            <polygon points="260,34 333,116 260,270 187,116" fill="url(#stoneC)" stroke="#e9d8b5"/>
-            <polygon points="115,116 187,116 260,270 70,270" fill="#d5c39f" stroke="#e9d8b5"/>
-            <polygon points="333,116 405,116 450,270 260,270" fill="url(#stoneB)" stroke="#e9d8b5"/>
-            <polygon points="70,270 260,270 260,476" fill="#eee2c9" stroke="#e9d8b5"/>
-            <polygon points="260,270 450,270 260,476" fill="url(#stoneA)" stroke="#e9d8b5"/>
-            <polygon points="187,116 333,116 260,270" fill="#fff9ec" stroke="#e9d8b5"/>
-          </svg>
+          <img className="hero-photo" src="/gemversity-gemologist-hero.webp" alt="Gemologist examining a diamond with a loupe in a professional laboratory" fetchPriority="high" />
           <div className="art-label art-label-bottom">LEARN <i/> DISCOVER <i/> CONNECT</div>
         </div>
         <div className="hero-side-note">A GLOBAL PLATFORM<br/>FOR A CONNECTED INDUSTRY</div>
