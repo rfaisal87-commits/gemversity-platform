@@ -30,7 +30,8 @@ export default function InstructorWorkspace({ userId, courses, initialAssessment
 
   async function addQuestion(event: React.FormEvent<HTMLFormElement>, assessmentId: string) {
     event.preventDefault(); setBusy(true); setMessage("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const prompt = String(form.get("prompt") || "").trim();
     const type = String(form.get("question_type") || "single_choice");
     const rawOptions = String(form.get("options") || "");
@@ -48,7 +49,7 @@ export default function InstructorWorkspace({ userId, courses, initialAssessment
       if (keyError) { setMessage("Question saved, but answer key failed: " + keyError.message); setBusy(false); return; }
     }
     setMessage("Question and answer key saved to draft.");
-    (event.currentTarget as HTMLFormElement).reset();
+    formElement.reset();
     setBusy(false);
   }
 
