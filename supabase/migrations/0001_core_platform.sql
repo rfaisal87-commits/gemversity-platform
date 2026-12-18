@@ -19,12 +19,12 @@ create index courses_status_subject_idx on public.courses(status,subject_area);
 create index enrollments_user_idx on public.enrollments(user_id,enrolled_at desc);
 create index lesson_progress_user_idx on public.lesson_progress(user_id,updated_at desc);
 create index knowledge_status_subject_idx on public.knowledge_items(status,subject_area);
-create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $fn$
 begin
  insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',new.raw_user_meta_data->>'name'));
  insert into public.user_roles(user_id,role) values(new.id,'learner');
  return new;
-end; $$;
+end; $fn$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 alter table public.profiles enable row level security;
@@ -40,7 +40,7 @@ alter table public.content_sources enable row level security;
 alter table public.knowledge_items enable row level security;
 alter table public.knowledge_item_sources enable row level security;
 alter table public.credentials enable row level security;
-create or replace function public.has_platform_role(required_role public.platform_role) returns boolean language sql stable security definer set search_path = '' as $$ select exists(select 1 from public.user_roles where user_id=(select auth.uid()) and role=required_role); $$;
+create or replace function public.has_platform_role(required_role public.platform_role) returns boolean language sql stable set search_path = '' as $fn$ select exists(select 1 from public.user_roles where user_id=(select auth.uid()) and role=required_role); $fn$;
 create policy "Profile owner read" on public.profiles for select to authenticated using(id=(select auth.uid()));
 create policy "Profile owner insert" on public.profiles for insert to authenticated with check(id=(select auth.uid()));
 create policy "Profile owner update" on public.profiles for update to authenticated using(id=(select auth.uid())) with check(id=(select auth.uid()));
