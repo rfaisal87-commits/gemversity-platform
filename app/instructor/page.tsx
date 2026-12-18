@@ -22,7 +22,7 @@ export default async function InstructorPage() {
     : { data: [] };
 
   return <main className="instructor-shell">
-    <header className="header"><Link className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></Link><nav><Link href="/academy">Academy</Link><Link href="/dashboard">My learning</Link></nav><Link className="header-cta" href="/">Home</Link></header>
+    <header className="header"><Link className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></Link><nav><Link href="/academy">Academy</Link><Link href="/dashboard">My learning</Link><Link href="/instructor/reviews">Assessment review</Link></nav><Link className="header-cta" href="/">Home</Link></header>
     <section className="instructor-hero"><p className="eyebrow">FACULTY & CONTENT TEAM</p><h1>Instructor <em>workspace</em></h1><p>Build assessments, manage draft content and prepare learning experiences for academic review.</p></section>
     <section className="instructor-content"><InstructorWorkspace userId={user.id} courses={courses ?? []} initialAssessments={assessments ?? []} /></section>
   </main>;
