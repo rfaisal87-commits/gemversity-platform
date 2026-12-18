@@ -79,12 +79,12 @@ begin
   select a.pass_percentage into v_pass_mark
   from public.assessments a where a.id = v_attempt.assessment_id;
 
-  select pg_catalog.coalesce(pg_catalog.sum(q.points),0),
-         pg_catalog.coalesce(pg_catalog.sum(case
+  select coalesce(pg_catalog.sum(q.points),0),
+         coalesce(pg_catalog.sum(case
            when q.question_type in ('single_choice','multiple_choice','true_false')
              and r.answer = k.correct_answer then q.points
            else 0 end),0),
-         pg_catalog.coalesce(pg_catalog.bool_or(q.question_type = 'short_answer'),false)
+         coalesce(pg_catalog.bool_or(q.question_type = 'short_answer'),false)
     into v_total,v_score,v_manual
   from public.assessment_questions q
   left join public.assessment_answer_keys k on k.question_id = q.id
