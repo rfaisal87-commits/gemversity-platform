@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Question = {
@@ -28,7 +28,7 @@ function optionsFor(question: Question): { value: string; label: string }[] {
   }));
 }
 
-export default function AssessmentRunner({ assessmentId, questions, attempt: initialAttempt, initialAnswers }: Props) {
+export default function AssessmentRunner({ assessmentId, questions, timeLimitMinutes, attempt: initialAttempt, initialAnswers }: Props) {
   const [attempt, setAttempt] = useState(initialAttempt);
   const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
   const [busy, setBusy] = useState(false);
@@ -37,12 +37,12 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
   const [result, setResult] = useState<any>(null);
   const supabase = useMemo(() => createClient(), []);
 
-  async function start() {
+  useEffect(() => {\n    if (!attempt || attempt.status !== "in_progress" || !timeLimitMinutes || !attempt.started_at) {\n      setRemainingSeconds(null);\n      return;\n    }\n    const updateRemaining = () => setRemainingSeconds(Math.max(0, Math.ceil((new Date(attempt.started_at).getTime() + timeLimitMinutes * 60_000 - Date.now()) / 1000)));\n    updateRemaining();\n    const interval = window.setInterval(updateRemaining, 1000);\n    return () => window.clearInterval(interval);\n  }, [attempt?.id, attempt?.status, attempt?.started_at, timeLimitMinutes]);\n\n  async function start() {
     setBusy(true); setNotice("");
     const { data, error } = await supabase.rpc("start_assessment_attempt", { p_assessment_id: assessmentId });
     if (error || !data) setNotice(error?.message || "Could not start the assessment.");
     else {
-      setAttempt({ id: data, status: "in_progress", percentage: null, passed: null, requires_manual_review: false });
+      const { data: startedAttempt } = await supabase.from("assessment_attempts").select("started_at").eq("id", data).single();\n      setAttempt({ id: data, status: "in_progress", started_at: startedAttempt?.started_at ?? new Date().toISOString(), percentage: null, passed: null, requires_manual_review: false });
       setAnswers({});
       setNotice("Your attempt has started. Answers save as you go.");
     }
@@ -80,7 +80,7 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
   if (attempt.status !== "in_progress") return <section className="assessment-result"><p className="eyebrow">ASSESSMENT SUBMITTED</p><h2>{attempt.requires_manual_review ? "Awaiting academic review" : attempt.passed ? "Assessment passed" : "Assessment completed"}</h2>{attempt.requires_manual_review ? <p>Your responses include written answers. An instructor must review them before a final result can be issued.</p> : <p>Your result: <strong>{attempt.percentage ?? result?.percentage ?? "—"}%</strong></p>}{attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}</section>;
 
   return <section className="assessment-runner">
-    <div className="assessment-runner-head"><div><p className="eyebrow">YOUR ATTEMPT</p><h2>{questions.length} questions</h2></div><span>{Object.keys(answers).length} answered</span></div>
+    <div className="assessment-runner-head"><div><p className="eyebrow">YOUR ATTEMPT</p><h2>{questions.length} questions</h2></div><span>{Object.keys(answers).length} answered</span>{remainingSeconds !== null ? <strong className={remainingSeconds <= 60 ? "assessment-time urgent" : "assessment-time"}>{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2,"0")} remaining</strong> : null}</div>
     {questions.map((question, index) => {
       const options = optionsFor(question);
       const current = answers[question.id];
@@ -88,17 +88,17 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
         <div className="assessment-question-meta"><span>QUESTION {index + 1}</span><span>{question.points} POINT{Number(question.points) === 1 ? "" : "S"}</span></div>
         <h3>{question.prompt_markdown}</h3>
         {question.question_type === "short_answer"
-          ? <textarea rows={4} value={String(current ?? "")} onChange={(event) => setAnswers((state) => ({ ...state, [question.id]: event.target.value }))} onBlur={(event) => saveAnswer(question.id, event.target.value)} placeholder="Write your answer…" />
+          ? <textarea disabled={remainingSeconds !== null && remainingSeconds <= 0} rows={4} value={String(current ?? "")} onChange={(event) => setAnswers((state) => ({ ...state, [question.id]: event.target.value }))} onBlur={(event) => saveAnswer(question.id, event.target.value)} placeholder="Write your answer…" />
           : question.question_type === "multiple_choice"
             ? <div className="assessment-options">{options.map((option) => {
                 const selected = Array.isArray(current) && current.includes(option.value);
-                return <label key={option.value}><input type="checkbox" checked={!!selected} onChange={(event) => {
+                return <label key={option.value}><input disabled={remainingSeconds !== null && remainingSeconds <= 0} type="checkbox" checked={!!selected} onChange={(event) => {
                   const next = new Set(Array.isArray(current) ? current as string[] : []);
                   if (event.target.checked) next.add(option.value); else next.delete(option.value);
                   saveAnswer(question.id, Array.from(next).sort());
                 }} /><span>{option.label}</span></label>;
               })}</div>
-            : <div className="assessment-options">{options.map((option) => <label key={option.value}><input type="radio" name={question.id} checked={String(current ?? "") === option.value} onChange={() => saveAnswer(question.id, option.value)} /><span>{option.label}</span></label>)}</div>}
+            : <div className="assessment-options">{options.map((option) => <label key={option.value}><input disabled={remainingSeconds !== null && remainingSeconds <= 0} type="radio" name={question.id} checked={String(current ?? "") === option.value} onChange={() => saveAnswer(question.id, option.value)} /><span>{option.label}</span></label>)}</div>}
       </article>;
     })}
     <div className="assessment-submit"><p aria-live="polite">{notice}</p><button disabled={busy || pendingSaves > 0 || questions.length === 0} onClick={submit}>{busy ? "Submitting…" : pendingSaves > 0 ? "Saving answers…" : "Submit assessment"}</button></div>
