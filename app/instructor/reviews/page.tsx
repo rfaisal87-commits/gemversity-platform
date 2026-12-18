@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ReviewQueue from "./review-queue";
-import "./instructor.css";
+import "../instructor.css";
+import "./review.css";
 
 export const metadata = { title: "Assessment Review | Gemversity" };
 
