@@ -44,7 +44,7 @@ export default function InstructorWorkspace({ userId, courses, initialAssessment
     if (error) { setMessage(error.message); setBusy(false); return; }
     if (type !== "short_answer") {
       const answer = type === "multiple_choice" ? correct.split(",").map((value) => value.trim()).filter(Boolean).sort() :
-        type === "true_false" ? correct.toLowerCase() === "true" : correct;
+        type === "true_false" ? correct.toLowerCase() : correct;
       const { error: keyError } = await supabase.from("assessment_answer_keys").insert({ question_id: question.id, correct_answer: answer });
       if (keyError) { setMessage("Question saved, but answer key failed: " + keyError.message); setBusy(false); return; }
     }
