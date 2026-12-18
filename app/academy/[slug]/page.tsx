@@ -39,6 +39,10 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
     user ? supabase.from("enrollments").select("id,completed_at").eq("user_id", user.id).eq("course_id", course.id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("course_modules").select("id,title,description,sort_order").eq("course_id", course.id).order("sort_order"),
   ]);
+  const { data: assessments } = user && enrollment
+    ? await supabase.from("assessments").select("id,title,description,assessment_type,pass_percentage").eq("course_id", course.id).eq("status", "published").order("created_at")
+    : { data: [] };
+
   const moduleIds = (modules || []).map((module) => module.id);
   const { data: lessons } = moduleIds.length
     ? await supabase.from("lessons").select("id,module_id,title,lesson_type,duration_minutes,learning_objectives,is_preview,sort_order").in("module_id", moduleIds).order("sort_order")
