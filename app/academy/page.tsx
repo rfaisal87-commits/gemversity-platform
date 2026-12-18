@@ -1,3 +1,5 @@
+import "../subpage.css";
+
 const courses = [
   { area: "DIAMONDS", title: "Diamond Fundamentals", level: "Foundation", lessons: "8 learning units", summary: "Understand diamond identity, the 4Cs, proportion, finish, fluorescence and grading terminology." },
   { area: "GOLD", title: "Gold & Precious Metals", level: "Foundation", lessons: "7 learning units", summary: "Explore karat, fineness, hallmarking concepts, alloying, soldering terminology and responsible disclosure." },
