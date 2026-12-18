@@ -31,7 +31,7 @@ function optionsFor(question: Question): { value: string; label: string }[] {
 export default function AssessmentRunner({ assessmentId, questions, attempt: initialAttempt, initialAnswers }: Props) {
   const [attempt, setAttempt] = useState(initialAttempt);
   const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [pendingSaves, setPendingSaves] = useState(0);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<any>(null);
   const supabase = useMemo(() => createClient(), []);
@@ -51,10 +51,12 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
   async function saveAnswer(questionId: string, answer: unknown) {
     if (!attempt || attempt.status !== "in_progress") return;
     setAnswers((current) => ({ ...current, [questionId]: answer }));
+    setPendingSaves((count) => count + 1);
     setNotice("Saving answer…");
     const { error } = await supabase.from("assessment_responses").upsert({
       attempt_id: attempt.id, question_id: questionId, answer, saved_at: new Date().toISOString(),
     }, { onConflict: "attempt_id,question_id" });
+    setPendingSaves((count) => Math.max(0, count - 1));
     setNotice(error ? "Answer could not be saved. Please retry." : "All changes saved.");
   }
 
@@ -98,6 +100,6 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
             : <div className="assessment-options">{options.map((option) => <label key={option.value}><input type="radio" name={question.id} checked={String(current ?? "") === option.value} onChange={() => saveAnswer(question.id, option.value)} /><span>{option.label}</span></label>)}</div>}
       </article>;
     })}
-    <div className="assessment-submit"><p aria-live="polite">{notice}</p><button disabled={busy || questions.length === 0} onClick={submit}>{busy ? "Submitting…" : "Submit assessment"}</button></div>
+    <div className="assessment-submit"><p aria-live="polite">{notice}</p><button disabled={busy || pendingSaves > 0 || questions.length === 0} onClick={submit}>{busy ? "Submitting…" : pendingSaves > 0 ? "Saving answers…" : "Submit assessment"}</button></div>
   </section>;
 }
