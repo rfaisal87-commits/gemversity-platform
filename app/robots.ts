@@ -1,0 +1,9 @@
+import type { MetadataRoute } from "next";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/dashboard", "/instructor", "/login", "/auth/", "/academy/*/lesson/", "/academy/*/assessment/"] }],
+    sitemap: "https://gemversity.vercel.app/sitemap.xml",
+    host: "https://gemversity.vercel.app",
+  };
+}
