@@ -25,6 +25,13 @@ export default async function AssessmentPage({ params }: Props) {
     .eq("id", assessmentId).eq("course_id", course.id).maybeSingle();
   if (!assessment) notFound();
 
+  const { data: enrollment } = await supabase.from("enrollments")
+    .select("id")
+    .eq("course_id", course.id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!enrollment) redirect(`/academy/${slug}`);
+
   const [{ data: questions }, { data: attempt }] = await Promise.all([
     supabase.from("assessment_questions").select("id,prompt_markdown,question_type,options,points,sort_order")
       .eq("assessment_id", assessment.id).order("sort_order"),
