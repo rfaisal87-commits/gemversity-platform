@@ -1,11 +1,12 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import "../course.css";
 
 type CoursePageProps = { params: Promise<{ slug: string }> };
 
-export const metadata = { title: "Course | Gemversity" };
+export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {\n  const { slug } = await params;\n  const supabase = await createClient();\n  const { data: course } = await supabase.from("courses").select("title,summary").eq("slug", slug).eq("status", "published").maybeSingle();\n  if (!course) return { title: "Course | Gemversity" };\n  return { title: `${course.title} | Gemversity Academy`, description: course.summary ?? "Explore professional gems and jewellery learning at Gemversity.", alternates: { canonical: `/academy/${slug}` }, openGraph: { title: `${course.title} | Gemversity Academy`, description: course.summary ?? "Professional gems and jewellery learning.", url: `/academy/${slug}`, type: "article" } };\n}
 
 async function enrolInCourse(formData: FormData) {
   "use server";
