@@ -9,17 +9,20 @@ export const metadata = { title: "Course | Gemversity" };
 
 async function enrolInCourse(formData: FormData) {
   "use server";
-  const courseId = String(formData.get("courseId") || "");
   const slug = String(formData.get("slug") || "");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/academy/${slug}`)}`);
 
-  const { data: existing } = await supabase.from("enrollments").select("id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle();
-  if (!existing) {
-    const { error } = await supabase.from("enrollments").insert({ user_id: user.id, course_id: courseId });
-    if (error) redirect(`/academy/${slug}?enrolment=failed`);
-  }
+  const { data: course } = await supabase.from("courses").select("id,slug")
+    .eq("slug", slug).eq("status", "published").maybeSingle();
+  if (!course) redirect("/academy");
+
+  const { error } = await supabase.from("enrollments").upsert(
+    { user_id: user.id, course_id: course.id },
+    { onConflict: "course_id,user_id", ignoreDuplicates: true }
+  );
+  if (error) redirect(`/academy/${slug}?enrolment=failed`);
   redirect(`/academy/${slug}?enrolled=1`);
 }
 
@@ -55,13 +58,13 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
         <p>{course.summary}</p>
         <div className="course-facts"><span>{course.language_code.toUpperCase()}</span><span>{modules?.length ?? 0} modules</span><span>{lessonCount} accessible lessons</span></div>
         {enrollment ? <p className="enrolled-note">You are enrolled in this course. Your learning progress will appear in My Learning.</p> :
-          <form action={enrolInCourse} className="enrol-form"><input type="hidden" name="courseId" value={course.id} /><input type="hidden" name="slug" value={course.slug} /><button type="submit">Enrol in this course</button></form>}
+          <form action={enrolInCourse} className="enrol-form"><input type="hidden" name="slug" value={course.slug} /><button type="submit">Enrol in this course</button></form>}
       </section>
       <section className="course-content">
         <div><p className="eyebrow">COURSE CONTENT</p><h2>Learning <em>pathway</em></h2></div>
         {modules?.length ? <div className="module-list">{modules.map((module, index) => {
           const moduleLessons = (lessons || []).filter((lesson) => lesson.module_id === module.id);
-          return <article className="module-card" key={module.id}><div className="module-number">{String(index + 1).padStart(2, "0")}</div><div><h3>{module.title}</h3>{module.description ? <p>{module.description}</p> : null}<ul>{moduleLessons.map((lesson) => <li key={lesson.id}><span>{lesson.title}</span><small>{lesson.is_preview ? "PREVIEW" : enrollment ? lesson.lesson_type.toUpperCase() : "ENROL TO UNLOCK"}{lesson.duration_minutes ? ` · ${lesson.duration_minutes} MIN` : ""}</small></li>)}</ul></div></article>;
+          return <article className="module-card" key={module.id}><div className="module-number">{String(index + 1).padStart(2, "0")}</div><div><h3>{module.title}</h3>{module.description ? <p>{module.description}</p> : null}<ul>{moduleLessons.map((lesson) => <li key={lesson.id}>{lesson.is_preview || enrollment ? <Link href={`/academy/${slug}/lesson/${lesson.id}`}>{lesson.title}</Link> : <span>{lesson.title}</span>}<small>{lesson.is_preview ? "PREVIEW" : enrollment ? lesson.lesson_type.toUpperCase() : "ENROL TO UNLOCK"}{lesson.duration_minutes ? ` · ${lesson.duration_minutes} MIN` : ""}</small></li>)}</ul></div></article>;
         })}</div> : <p className="catalogue-empty">The learning modules are being prepared and will appear here after review.</p>}
       </section>
     </main>
