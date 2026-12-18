@@ -19,6 +19,7 @@ type Attempt = {
   percentage: number | null;
   passed: boolean | null;
   requires_manual_review: boolean;
+  instructor_feedback?: string | null;
 };
 
 type Props = {
