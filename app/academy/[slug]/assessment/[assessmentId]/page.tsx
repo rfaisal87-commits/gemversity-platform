@@ -22,7 +22,7 @@ export default async function AssessmentPage({ params }: Props) {
 
   const { data: assessment } = await supabase.from("assessments")
     .select("id,course_id,title,description,assessment_type,pass_percentage,time_limit_minutes,max_attempts")
-    .eq("id", assessmentId).eq("course_id", course.id).maybeSingle();
+    .eq("id", assessmentId).eq("course_id", course.id).eq("status", "published").maybeSingle();
   if (!assessment) notFound();
 
   const { data: enrollment } = await supabase.from("enrollments")
