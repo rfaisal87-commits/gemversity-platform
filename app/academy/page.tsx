@@ -3,8 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import "../subpage.css";
 
 export const metadata = {
-  title: "Academy | Gemversity",
-  description: "Explore structured learning pathways for the gems and jewellery industry.",
+  title: "Gems & Jewellery Academy",
+  description: "Explore structured courses in diamond fundamentals, gemstone knowledge, gold purity and jewellery industry skills. Courses appear after academic review.",
+  alternates: { canonical: "/academy" },
+  openGraph: { title: "Gems & Jewellery Academy | Gemversity", description: "Structured learning pathways for diamonds, coloured gemstones, gold and the jewellery industry.", url: "/academy", type: "website" },
 };
 
 export default async function AcademyPage() {
