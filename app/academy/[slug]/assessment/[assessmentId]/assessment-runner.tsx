@@ -1,0 +1,103 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Question = {
+  id: string;
+  prompt_markdown: string;
+  question_type: "single_choice" | "multiple_choice" | "true_false" | "short_answer";
+  options: unknown;
+  points: number;
+  sort_order: number;
+};
+
+type Props = {
+  assessmentId: string;
+  questions: Question[];
+  attempt: { id: string; status: string; percentage: number | null; passed: boolean | null; requires_manual_review: boolean } | null;
+  initialAnswers: Record<string, unknown>;
+};
+
+function optionsFor(question: Question): { value: string; label: string }[] {
+  if (question.question_type === "true_false") return [{ value: "true", label: "True" }, { value: "false", label: "False" }];
+  if (!Array.isArray(question.options)) return [];
+  return question.options.map((option: any, index: number) => ({
+    value: String(option.value ?? option.id ?? index),
+    label: String(option.label ?? option.text ?? option.value ?? `Option ${index + 1}`),
+  }));
+}
+
+export default function AssessmentRunner({ assessmentId, questions, attempt: initialAttempt, initialAnswers }: Props) {
+  const [attempt, setAttempt] = useState(initialAttempt);
+  const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [result, setResult] = useState<any>(null);
+  const supabase = useMemo(() => createClient(), []);
+
+  async function start() {
+    setBusy(true); setNotice("");
+    const { data, error } = await supabase.rpc("start_assessment_attempt", { p_assessment_id: assessmentId });
+    if (error || !data) setNotice(error?.message || "Could not start the assessment.");
+    else {
+      setAttempt({ id: data, status: "in_progress", percentage: null, passed: null, requires_manual_review: false });
+      setAnswers({});
+      setNotice("Your attempt has started. Answers save as you go.");
+    }
+    setBusy(false);
+  }
+
+  async function saveAnswer(questionId: string, answer: unknown) {
+    if (!attempt || attempt.status !== "in_progress") return;
+    setAnswers((current) => ({ ...current, [questionId]: answer }));
+    setNotice("Saving answer…");
+    const { error } = await supabase.from("assessment_responses").upsert({
+      attempt_id: attempt.id, question_id: questionId, answer, saved_at: new Date().toISOString(),
+    }, { onConflict: "attempt_id,question_id" });
+    setNotice(error ? "Answer could not be saved. Please retry." : "All changes saved.");
+  }
+
+  async function submit() {
+    if (!attempt || attempt.status !== "in_progress") return;
+    if (!window.confirm("Submit this assessment? You will not be able to change answers afterwards.")) return;
+    setBusy(true); setNotice("");
+    const { data, error } = await supabase.rpc("submit_assessment_attempt", { p_attempt_id: attempt.id });
+    if (error) setNotice(error.message || "Submission failed. Please retry.");
+    else {
+      setResult(data);
+      setAttempt({ ...attempt, status: "submitted", percentage: data.percentage, passed: data.passed, requires_manual_review: data.requires_manual_review });
+      setNotice("Your assessment has been submitted.");
+    }
+    setBusy(false);
+  }
+
+  if (!attempt) return <section className="assessment-start"><p className="eyebrow">READY WHEN YOU ARE</p><h2>Begin your assessment</h2><p>Your attempt is recorded when you start. Your answers are saved as you work.</p><button disabled={busy} onClick={start}>{busy ? "Starting…" : "Start assessment"}</button><p aria-live="polite">{notice}</p></section>;
+
+  if (attempt.status !== "in_progress") return <section className="assessment-result"><p className="eyebrow">ASSESSMENT SUBMITTED</p><h2>{attempt.requires_manual_review ? "Awaiting academic review" : attempt.passed ? "Assessment passed" : "Assessment completed"}</h2>{attempt.requires_manual_review ? <p>Your responses include written answers. An instructor must review them before a final result can be issued.</p> : <p>Your result: <strong>{attempt.percentage ?? result?.percentage ?? "—"}%</strong></p>}{attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}</section>;
+
+  return <section className="assessment-runner">
+    <div className="assessment-runner-head"><div><p className="eyebrow">YOUR ATTEMPT</p><h2>{questions.length} questions</h2></div><span>{Object.keys(answers).length} answered</span></div>
+    {questions.map((question, index) => {
+      const options = optionsFor(question);
+      const current = answers[question.id];
+      return <article className="assessment-question" key={question.id}>
+        <div className="assessment-question-meta"><span>QUESTION {index + 1}</span><span>{question.points} POINT{Number(question.points) === 1 ? "" : "S"}</span></div>
+        <h3>{question.prompt_markdown}</h3>
+        {question.question_type === "short_answer"
+          ? <textarea rows={4} value={String(current ?? "")} onChange={(event) => saveAnswer(question.id, event.target.value)} placeholder="Write your answer…" />
+          : question.question_type === "multiple_choice"
+            ? <div className="assessment-options">{options.map((option) => {
+                const selected = Array.isArray(current) && current.includes(option.value);
+                return <label key={option.value}><input type="checkbox" checked={!!selected} onChange={(event) => {
+                  const next = new Set(Array.isArray(current) ? current as string[] : []);
+                  if (event.target.checked) next.add(option.value); else next.delete(option.value);
+                  saveAnswer(question.id, Array.from(next).sort());
+                }} /><span>{option.label}</span></label>;
+              })}</div>
+            : <div className="assessment-options">{options.map((option) => <label key={option.value}><input type="radio" name={question.id} checked={String(current ?? "") === option.value} onChange={() => saveAnswer(question.id, option.value)} /><span>{option.label}</span></label>)}</div>}
+      </article>;
+    })}
+    <div className="assessment-submit"><p aria-live="polite">{notice}</p><button disabled={busy || questions.length === 0} onClick={submit}>{busy ? "Submitting…" : "Submit assessment"}</button></div>
+  </section>;
+}
