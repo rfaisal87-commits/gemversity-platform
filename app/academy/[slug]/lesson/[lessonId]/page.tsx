@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import LessonProgress from "../lesson-progress";
+import MarkdownContent from "../markdown-content";
 import "../../../course.css";
 import "../../../lesson.css";
 
@@ -59,7 +60,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         <article className="lesson-main">
           {lesson.learning_objectives.length > 0 ? <section className="lesson-objectives"><p className="eyebrow">LEARNING OBJECTIVES</p><ul>{lesson.learning_objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section> : null}
           {lesson.body_markdown?.trim()
-            ? <div className="lesson-reading" aria-label="Lesson content">{lesson.body_markdown}</div>
+            ? <div className="lesson-reading" aria-label="Lesson content"><MarkdownContent content={lesson.body_markdown} /></div>
             : <div className="lesson-content-pending"><p className="eyebrow">CONTENT IN PREPARATION</p><h2>This lesson is being prepared.</h2><p>Our academic team is developing and reviewing the learning material and its references before publication.</p></div>}
           {user && enrollment ? <LessonProgress lessonId={lesson.id} userId={user.id} initialStatus={progress?.status ?? "not_started"} initialPercent={progress?.progress_percent ?? 0} /> :
             <p className="lesson-preview-note">You are viewing an open preview. Enrol in the course to save your learning progress.</p>}
