@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import LessonProgress from "./lesson-progress";
-import "../course.css";
+import LessonProgress from "../lesson-progress";
+import "../../../course.css";
+import "../../../lesson.css";
 
 type LessonPageProps = { params: Promise<{ slug: string; lessonId: string }> };
 
@@ -19,12 +20,12 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!course) notFound();
 
   const { data: lesson } = await supabase.from("lessons")
-    .select("id,module_id,title,lesson_type,body_markdown,media_asset_id,duration_minutes,learning_objectives,is_preview,sort_order")
+    .select("id,module_id,title,lesson_type,body_markdown,duration_minutes,learning_objectives,is_preview")
     .eq("id", lessonId).maybeSingle();
   if (!lesson) notFound();
 
   const { data: module } = await supabase.from("course_modules")
-    .select("id,title,course_id,sort_order")
+    .select("id,title,course_id")
     .eq("id", lesson.module_id).eq("course_id", course.id).maybeSingle();
   if (!module) notFound();
 
@@ -38,7 +39,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
   }
 
   const { data: progress } = user && enrollment
-    ? await supabase.from("lesson_progress").select("status,progress_percent,last_position_seconds,started_at,completed_at").eq("lesson_id", lesson.id).eq("user_id", user.id).maybeSingle()
+    ? await supabase.from("lesson_progress").select("status,progress_percent").eq("lesson_id", lesson.id).eq("user_id", user.id).maybeSingle()
     : { data: null };
 
   return (
@@ -49,7 +50,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         <Link className="header-cta" href={`/academy/${slug}`}>Course overview</Link>
       </header>
       <section className="lesson-hero">
-        <Link className="lesson-back" href={`/academy/${slug}`}>← {course.title}</Link>
+        <Link className="lesson-back" href={`/academy/${slug}`}>Back to {course.title}</Link>
         <p className="eyebrow">{module.title} · {lesson.lesson_type.toUpperCase()}</p>
         <h1>{lesson.title}</h1>
         <div className="course-facts"><span>{lesson.duration_minutes ? `${lesson.duration_minutes} MINUTES` : "SELF-PACED"}</span><span>{lesson.is_preview ? "OPEN PREVIEW" : "ENROLLED LEARNING"}</span></div>
@@ -63,10 +64,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
           {user && enrollment ? <LessonProgress lessonId={lesson.id} userId={user.id} initialStatus={progress?.status ?? "not_started"} initialPercent={progress?.progress_percent ?? 0} /> :
             <p className="lesson-preview-note">You are viewing an open preview. Enrol in the course to save your learning progress.</p>}
         </article>
-        <aside className="lesson-sidebar">
-          <p className="eyebrow">YOUR COURSE</p><h2>{course.title}</h2><p>{module.title}</p>
-          <Link className="course-link" href={`/academy/${slug}`}>View full learning pathway</Link>
-        </aside>
+        <aside className="lesson-sidebar"><p className="eyebrow">YOUR COURSE</p><h2>{course.title}</h2><p>{module.title}</p><Link className="course-link" href={`/academy/${slug}`}>View full learning pathway</Link></aside>
       </section>
     </main>
   );
