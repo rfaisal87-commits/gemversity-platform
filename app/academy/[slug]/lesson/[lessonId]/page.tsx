@@ -9,7 +9,17 @@ import "../../../lesson.css";
 
 type LessonPageProps = { params: Promise<{ slug: string; lessonId: string }> };
 
-export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {\n  const { slug, lessonId } = await params;\n  const supabase = await createClient();\n  const [{ data: course }, { data: lesson }] = await Promise.all([\n    supabase.from("courses").select("title").eq("slug", slug).eq("status", "published").maybeSingle(),\n    supabase.from("lessons").select("title,learning_objectives").eq("id", lessonId).maybeSingle(),\n  ]);\n  if (!course || !lesson) return { title: "Lesson | Gemversity" };\n  const description = Array.isArray(lesson.learning_objectives) ? lesson.learning_objectives.slice(0, 2).join(" ") : `A learning lesson in ${course.title}.` ;\n  return { title: `${lesson.title} | ${course.title}`, description, robots: { index: false, follow: false } };\n}
+export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
+  const { slug, lessonId } = await params;
+  const supabase = await createClient();
+  const [{ data: course }, { data: lesson }] = await Promise.all([
+    supabase.from("courses").select("title").eq("slug", slug).eq("status", "published").maybeSingle(),
+    supabase.from("lessons").select("title,learning_objectives").eq("id", lessonId).maybeSingle(),
+  ]);
+  if (!course || !lesson) return { title: "Lesson | Gemversity" };
+  const description = Array.isArray(lesson.learning_objectives) ? lesson.learning_objectives.slice(0, 2).join(" ") : `A learning lesson in ${course.title}.` ;
+  return { title: `${lesson.title} | ${course.title}`, description, robots: { index: false, follow: false } };
+}
 
 export default async function LessonPage({ params }: LessonPageProps) {
   const { slug, lessonId } = await params;
