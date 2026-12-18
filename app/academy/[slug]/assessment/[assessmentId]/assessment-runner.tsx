@@ -85,7 +85,7 @@ export default function AssessmentRunner({ assessmentId, questions, attempt: ini
         <div className="assessment-question-meta"><span>QUESTION {index + 1}</span><span>{question.points} POINT{Number(question.points) === 1 ? "" : "S"}</span></div>
         <h3>{question.prompt_markdown}</h3>
         {question.question_type === "short_answer"
-          ? <textarea rows={4} value={String(current ?? "")} onChange={(event) => saveAnswer(question.id, event.target.value)} placeholder="Write your answer…" />
+          ? <textarea rows={4} value={String(current ?? "")} onChange={(event) => setAnswers((state) => ({ ...state, [question.id]: event.target.value }))} onBlur={(event) => saveAnswer(question.id, event.target.value)} placeholder="Write your answer…" />
           : question.question_type === "multiple_choice"
             ? <div className="assessment-options">{options.map((option) => {
                 const selected = Array.isArray(current) && current.includes(option.value);
