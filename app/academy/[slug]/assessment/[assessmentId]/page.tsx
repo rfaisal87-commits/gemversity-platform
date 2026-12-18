@@ -35,7 +35,7 @@ export default async function AssessmentPage({ params }: Props) {
   const [{ data: questions }, { data: attempt }] = await Promise.all([
     supabase.from("assessment_questions").select("id,prompt_markdown,question_type,options,points,sort_order")
       .eq("assessment_id", assessment.id).order("sort_order"),
-    supabase.from("assessment_attempts").select("id,status,started_at,percentage,passed,requires_manual_review")
+    supabase.from("assessment_attempts").select("id,status,started_at,percentage,passed,requires_manual_review,instructor_feedback")
       .eq("assessment_id", assessment.id).eq("user_id", user.id).order("attempt_number", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
