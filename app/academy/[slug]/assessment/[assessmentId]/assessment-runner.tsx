@@ -28,7 +28,7 @@ type Props = {
   timeLimitMinutes: number | null;
   attempt: Attempt | null;
   initialAnswers: Record<string, unknown>;
-  canRetake: boolean;
+  remainingAttempts: number | null;
 };
 
 function optionsFor(question: Question): { value: string; label: string }[] {
@@ -43,9 +43,10 @@ function optionsFor(question: Question): { value: string; label: string }[] {
 }
 
 export default function AssessmentRunner({
-  assessmentId, questions, timeLimitMinutes, attempt: initialAttempt, initialAnswers, canRetake,
+  assessmentId, questions, timeLimitMinutes, attempt: initialAttempt, initialAnswers, remainingAttempts: initialRemainingAttempts,
 }: Props) {
   const [attempt, setAttempt] = useState<Attempt | null>(initialAttempt);
+  const [remainingAttempts, setRemainingAttempts] = useState<number | null>(initialRemainingAttempts);
   const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
   const [busy, setBusy] = useState(false);
   const [pendingSaves, setPendingSaves] = useState(0);
@@ -88,6 +89,7 @@ export default function AssessmentRunner({
         requires_manual_review: false,
       });
       setAnswers({});
+      setRemainingAttempts((remaining) => remaining === null ? null : Math.max(0, remaining - 1));
       setNotice("Your attempt has started. Answers save as you go.");
     }
     setBusy(false);
@@ -153,7 +155,7 @@ export default function AssessmentRunner({
         : <p>Your result: <strong>{attempt.percentage ?? result?.percentage ?? "—"}%</strong></p>}
       {attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}
       {attempt.instructor_feedback ? <div className="assessment-feedback"><p className="eyebrow">INSTRUCTOR FEEDBACK</p><p>{attempt.instructor_feedback}</p></div> : null}
-      {canRetake ? <button disabled={busy} onClick={() => {
+      {(remainingAttempts === null || remainingAttempts > 0) ? <button disabled={busy} onClick={() => {
         setAttempt(null);
         setAnswers({});
         setResult(null);
