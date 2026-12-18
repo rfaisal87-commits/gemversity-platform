@@ -1,135 +1,88 @@
-const tracks = [
-  { code: "01", name: "Diamond Fundamentals", category: "DIAMONDS", detail: "The 4Cs, quality factors and grading language", level: "FOUNDATION", symbol: "◇" },
-  { code: "02", name: "Gold & Precious Metals", category: "GOLD", detail: "Purity, fineness, alloys and responsible disclosure", level: "FOUNDATION", symbol: "Au" },
-  { code: "03", name: "Coloured Gemstones", category: "GEMSTONES", detail: "Identity, treatments, quality and care", level: "FOUNDATION", symbol: "◈" },
-];
-
-const domains = [
-  ["01", "Learn", "Structured courses, practical guides and expert-reviewed knowledge."],
-  ["02", "Discover", "Explore gold, diamonds, gemstones, pearls and jewellery."],
-  ["03", "Identify", "Understand gemological testing, grading and laboratory resources."],
-  ["04", "Source", "Find the people and businesses behind materials and supply."],
-  ["05", "Manufacture", "Explore design, CAD, production, costing and quality control."],
-  ["06", "Trade", "Build towards trusted sourcing, RFQs and business exchange."],
-  ["07", "Retail", "Connect product knowledge with customer experience and commerce."],
-  ["08", "Create", "Support bespoke design, repair, redesign and made-to-order work."],
-  ["09", "Connect", "Develop professional identity, skills and industry relationships."],
-  ["10", "Intelligence", "Access research, market context and practical industry tools."],
-  ["11", "Operate", "Discover workflows and software for jewellery businesses."],
-  ["12", "Protect", "Promote provenance, disclosure, verification and trust."],
-];
-
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Gemversity | Learn Diamonds, Gemstones, Gold & Jewellery",
-  description: "A global learning and knowledge ecosystem for the gems and jewellery industry. Explore diamond education, gemstone fundamentals, gold purity and professional resources.",
+  title: "Gemversity | The Global Gems & Jewellery Ecosystem",
+  description: "Learn, develop professionally and connect with the global gems and jewellery industry through one trusted digital ecosystem.",
   alternates: { canonical: "/" },
-  openGraph: { title: "Gemversity | Learn Diamonds, Gemstones, Gold & Jewellery", description: "Explore structured gems and jewellery education, technical knowledge and professional resources.", url: "/", type: "website" },
+  openGraph: { title: "Gemversity | The Global Gems & Jewellery Ecosystem", description: "Learn, develop professionally and connect with the global gems and jewellery industry.", url: "/", type: "website" },
 };
+
+const journeys = [
+  { number: "01", title: "I want to learn", text: "Build knowledge in diamonds, gemstones, gold and jewellery.", action: "Explore the Academy", href: "/academy", label: "LEARNING" },
+  { number: "02", title: "I work in the industry", text: "Develop professional knowledge, skills and credentials.", action: "Explore knowledge", href: "/knowledge", label: "PROFESSIONAL GROWTH" },
+  { number: "03", title: "I run a jewellery business", text: "Discover the systems, practices and intelligence behind better operations.", action: "Explore the ecosystem", href: "#ecosystem", label: "BUSINESS" },
+  { number: "04", title: "I want to connect", text: "Explore the wider world of sourcing, manufacturing, trade and industry networks.", action: "See what is inside", href: "#ecosystem", label: "INDUSTRY NETWORK" },
+];
+
+const learning = [
+  { title: "Diamond Fundamentals", detail: "Understand diamond identity, the 4Cs and responsible terminology.", code: "DIAMONDS", mark: "D" },
+  { title: "Gold Purity & Alloys", detail: "Explore karatage, fineness, jewellery alloys and assay principles.", code: "PRECIOUS METALS", mark: "Au" },
+  { title: "Gemstone Fundamentals", detail: "Learn about gem materials, durability, treatments and disclosure.", code: "COLOURED GEMSTONES", mark: "G" },
+];
+
+const pillars = [
+  { title: "Knowledge", text: "Courses, reference guides and technical learning.", links: "Academy · Knowledge Library" },
+  { title: "Professional growth", text: "Skills, assessments, credentials and career development.", links: "Learning paths · Credentials" },
+  { title: "Industry ecosystem", text: "Sourcing, manufacturing, retail, trade and services.", links: "Discover · Connect · Trade" },
+  { title: "Intelligence & trust", text: "Research, business tools, provenance and responsible disclosure.", links: "Research · Tools · Verification" },
+];
 
 export default function Home() {
   return (
-    <main>
-      <header className="header">
-        <a className="wordmark" href="/" aria-label="Gemversity home">
-          <span className="mark">G</span><span>GEMVERSITY</span>
-        </a>
-        <nav aria-label="Main navigation">
-          <a href="/academy">Academy</a>
-          <a href="/knowledge">Knowledge</a>
-          <a href="#ecosystem">Ecosystem</a>
-        </nav>
-        <div className="header-actions">
-          <a className="signin-link" href="/login">Sign in</a>
-          <a className="header-cta" href="/academy">Explore learning <span>↗</span></a>
-        </div>
+    <main className="home">
+      <header className="site-header">
+        <a className="brand" href="/" aria-label="Gemversity home"><span className="brand-symbol">G</span><span className="brand-name">GEMVERSITY<small>THE GLOBAL GEMS & JEWELLERY ECOSYSTEM</small></span></a>
+        <nav className="main-nav" aria-label="Main navigation"><a href="/academy">Academy</a><a href="/knowledge">Knowledge</a><a href="#ecosystem">Explore the industry</a></nav>
+        <div className="nav-actions"><a className="nav-login" href="/login">Sign in</a><a className="nav-cta" href="/academy">Start exploring <span>↗</span></a></div>
       </header>
 
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-line" /> THE GLOBAL GEMS &amp; JEWELLERY ECOSYSTEM</p>
-          <h1>Where an industry<br />comes <em>together.</em></h1>
-          <p className="intro">A connected digital institution for the people, knowledge and businesses shaping the world of gems and jewellery.</p>
-          <div className="actions">
-            <a className="button primary" href="/academy">Explore the Academy <span>↗</span></a>
-            <a className="underlink" href="#ecosystem">Discover the ecosystem</a>
-          </div>
-          <div className="hero-proof"><span className="proof-dot" /> BUILT ON KNOWLEDGE, CRAFT &amp; TRUST</div>
+      <section className="home-hero">
+        <div className="hero-content">
+          <div className="hero-kicker"><span /> A NEW WAY TO EXPERIENCE THE INDUSTRY</div>
+          <h1>The world of gems<br />and jewellery, <em>connected.</em></h1>
+          <p className="hero-lede">One digital ecosystem to learn, grow professionally and connect with the people, knowledge and opportunities shaping our industry.</p>
+          <div className="hero-buttons"><a className="btn btn-gold" href="/academy">Explore Gemversity <span>↗</span></a><a className="btn btn-outline" href="#how-it-works">How it works</a></div>
+          <div className="hero-assurance"><span className="assurance-line" /> KNOWLEDGE FIRST. TRUST ALWAYS.</div>
         </div>
-        <div className="hero-visual" aria-label="Abstract faceted gemstone illustration">
-          <div className="visual-index">GEMVERSITY / 001</div>
-          <div className="orbit orbit-a" /><div className="orbit orbit-b" />
-          <svg className="gem" viewBox="0 0 440 440" role="img" aria-label="Faceted gemstone">
-            <defs><linearGradient id="gemTop" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4eee2"/><stop offset="1" stopColor="#b7a27e"/></linearGradient><linearGradient id="gemSide" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d9c8a7"/><stop offset="1" stopColor="#8e7959"/></linearGradient></defs>
-            <polygon points="220,34 354,112 390,246 220,406 50,246 86,112" fill="#d9d1c2" stroke="#9f8b68" strokeWidth="1.4" />
-            <polygon points="220,34 286,112 220,246 154,112" fill="url(#gemTop)" stroke="#a9997e" />
-            <polygon points="86,112 154,112 220,246 50,246" fill="#c4b69d" stroke="#a9997e" />
-            <polygon points="286,112 354,112 390,246 220,246" fill="#a99470" stroke="#a9997e" />
-            <polygon points="50,246 220,246 220,406" fill="#e7dfd1" stroke="#a9997e" />
-            <polygon points="220,246 390,246 220,406" fill="url(#gemSide)" stroke="#a9997e" />
-            <polygon points="154,112 286,112 220,246" fill="#fffdf8" stroke="#a9997e" />
+        <div className="hero-art" aria-label="Abstract faceted gemstone artwork">
+          <div className="art-orbit art-orbit-one" /><div className="art-orbit art-orbit-two" />
+          <div className="art-label art-label-top">GEMVERSITY / EST. FOR THE INDUSTRY</div>
+          <svg viewBox="0 0 520 520" role="img" aria-label="A sculptural faceted gemstone">
+            <defs><linearGradient id="stoneA" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4e8ca"/><stop offset="1" stopColor="#b18c4d"/></linearGradient><linearGradient id="stoneB" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7c39b"/><stop offset="1" stopColor="#725d3d"/></linearGradient><linearGradient id="stoneC" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff8e8"/><stop offset="1" stopColor="#c8ae7a"/></linearGradient></defs>
+            <polygon points="260,34 405,116 450,270 260,476 70,270 115,116" fill="#bda77e" stroke="#e8d8b5" strokeWidth="2"/>
+            <polygon points="260,34 333,116 260,270 187,116" fill="url(#stoneC)" stroke="#e9d8b5"/>
+            <polygon points="115,116 187,116 260,270 70,270" fill="#d5c39f" stroke="#e9d8b5"/>
+            <polygon points="333,116 405,116 450,270 260,270" fill="url(#stoneB)" stroke="#e9d8b5"/>
+            <polygon points="70,270 260,270 260,476" fill="#eee2c9" stroke="#e9d8b5"/>
+            <polygon points="260,270 450,270 260,476" fill="url(#stoneA)" stroke="#e9d8b5"/>
+            <polygon points="187,116 333,116 260,270" fill="#fff9ec" stroke="#e9d8b5"/>
           </svg>
-          <span className="visual-caption">KNOWLEDGE <i /> CRAFT <i /> TRUST</span>
+          <div className="art-label art-label-bottom">LEARN <i/> DISCOVER <i/> CONNECT</div>
+        </div>
+        <div className="hero-side-note">A GLOBAL PLATFORM<br/>FOR A CONNECTED INDUSTRY</div>
+      </section>
+
+      <section className="journey-section" id="how-it-works">
+        <div className="section-intro"><div><p className="eyebrow">FIND YOUR WAY IN</p><h2>What brings you<br/><em>to Gemversity?</em></h2></div><p>Start with what you need today. Your journey can grow as your knowledge, career or business evolves.</p></div>
+        <div className="journey-grid">
+          {journeys.map((item) => <article className="journey-card" key={item.number}><div className="journey-top"><span>{item.number}</span><small>{item.label}</small></div><h3>{item.title}</h3><p>{item.text}</p><a href={item.href}>{item.action}<b>↗</b></a></article>)}
         </div>
       </section>
 
-      <section className="promise">
-        <span>Learn the industry.</span><i />
-        <span>Earn your credentials.</span><i />
-        <span>Trade with confidence.</span>
+      <section className="learning-section">
+        <div className="section-intro"><div><p className="eyebrow">THE GEMVERSITY ACADEMY</p><h2>Build knowledge.<br/><em>Build your future.</em></h2></div><div className="intro-action"><p>Clear learning pathways for the materials, skills and standards at the heart of the gems and jewellery world.</p><a href="/academy" className="underlined-link">Visit the Academy ↗</a></div></div>
+        <div className="learning-grid">{learning.map((item, index) => <article className="learning-card" key={item.code}><div className="learning-visual"><span className="learning-number">0{index+1}</span><span className="learning-glyph">{item.mark}</span><span className="learning-code">{item.code}</span></div><div className="learning-copy"><p>{item.code}</p><h3>{item.title}</h3><span>{item.detail}</span><a href="/academy">Explore learning path <b>↗</b></a></div></article>)}</div>
+        <div className="learning-note"><span className="note-mark">i</span><p>Courses are released only after their learning content and assessments complete the required academic review.</p></div>
       </section>
 
-      <section className="section" id="academy">
-        <div className="section-head">
-          <div><p className="eyebrow">01 / THE ACADEMY</p><h2>Knowledge that moves<br /><em>your career forward.</em></h2></div>
-          <div className="section-aside"><p>Start with the fundamentals. Build practical understanding. Keep learning as the industry evolves.</p><a href="/academy" className="text-link">Explore all learning paths <span>↗</span></a></div>
-        </div>
-        <div className="track-grid">
-          {tracks.map((track) => (
-            <a className="track" href="/academy" key={track.code}>
-              <div className="track-top"><p className="track-category">{track.category}</p><span className="track-code">{track.code}</span></div>
-              <div className="track-art">{track.symbol}</div>
-              <h3>{track.name}</h3><p className="track-detail">{track.detail}</p>
-              <div className="track-meta"><span>{track.level}</span><span>VIEW PATH <b>↗</b></span></div>
-            </a>
-          ))}
-        </div>
+      <section className="ecosystem-section" id="ecosystem">
+        <div className="ecosystem-heading"><p className="eyebrow">BEYOND EDUCATION</p><h2>One industry.<br/><em>Many connected worlds.</em></h2><p>Gemversity brings the industry's knowledge, people and business disciplines into one coherent digital environment.</p></div>
+        <div className="pillar-list">{pillars.map((p,index)=><article className="pillar" key={p.title}><span>0{index+1}</span><div><h3>{p.title}</h3><p>{p.text}</p><small>{p.links}</small></div><b>↗</b></article>)}</div>
       </section>
 
-      <section className="library" id="library">
-        <div className="library-mark">G<span>.</span></div>
-        <div><p className="eyebrow">02 / THE KNOWLEDGE LIBRARY</p><h2>Clear answers.<br /><em>Credible sources.</em></h2></div>
-        <div className="library-copy"><p>Explore a growing reference library built around transparent sourcing, technical review and responsible explanations. Core knowledge is designed to remain accessible to everyone.</p><a className="button light" href="/knowledge">Explore the library <span>↗</span></a></div>
-      </section>
+      <section className="trust-section"><div className="trust-emblem">G</div><div><p className="eyebrow">THE GEMVERSITY PRINCIPLE</p><h2>Trust is not a feature.<br/><em>It is the foundation.</em></h2><p>Technical knowledge should be traceable. Credentials should mean exactly what they claim. Business information should be transparent. We are building the platform around those principles.</p></div><a href="/knowledge">Our knowledge standard ↗</a></section>
 
-      <section className="section ecosystem" id="ecosystem">
-        <div className="section-head">
-          <div><p className="eyebrow">03 / ONE CONNECTED ECOSYSTEM</p><h2>Every discipline.<br /><em>One shared platform.</em></h2></div>
-          <div className="section-aside"><p>From the first lesson to trusted trade, Gemversity is designed to connect the complete industry journey.</p></div>
-        </div>
-        <div className="domain-grid">
-          {domains.map(([code, name, description]) => (
-            <article className="domain" key={code}><span className="domain-number">{code}</span><div><h3>{name}</h3><p>{description}</p></div><span className="domain-cross">↗</span></article>
-          ))}
-        </div>
-      </section>
-
-      <section className="principles">
-        <p className="eyebrow">THE GEMVERSITY STANDARD</p>
-        <div className="principle-grid">
-          <article><span>01</span><h3>Accuracy before volume</h3><p>Technical knowledge is built around traceable sources, expert review and transparent corrections.</p></article>
-          <article><span>02</span><h3>Open access to knowledge</h3><p>Core learning resources are designed to be accessible across markets, devices and bandwidth conditions.</p></article>
-          <article><span>03</span><h3>Trust by design</h3><p>Credentials, business identities and product information must be clear about what is verified.</p></article>
-        </div>
-      </section>
-
-      <footer className="footer">
-        <a className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></a>
-        <p>The Digital Ecosystem for the Global Gems &amp; Jewellery Industry</p>
-        <div><a href="/academy">Academy</a><a href="/knowledge">Knowledge</a><a href="/login">Sign in</a></div>
-        <small>Platform in development</small>
-      </footer>
+      <footer className="site-footer"><a className="brand footer-brand" href="/"><span className="brand-symbol">G</span><span className="brand-name">GEMVERSITY<small>THE GLOBAL GEMS & JEWELLERY ECOSYSTEM</small></span></a><p>Learn the industry. Earn your credentials. Trade with confidence.</p><div><a href="/academy">Academy</a><a href="/knowledge">Knowledge</a><a href="/login">Sign in</a></div><small>Platform in development</small></footer>
     </main>
   );
 }
