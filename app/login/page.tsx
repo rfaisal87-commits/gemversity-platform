@@ -18,7 +18,7 @@ export default function LoginPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/academy` },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
       });
       setMessage(error ? error.message : "Check your email for a secure sign-in link.");
     } catch (error) {
