@@ -35,7 +35,7 @@ export default async function AssessmentPage({ params }: Props) {
   const [{ data: questions }, { data: attempt }] = await Promise.all([
     supabase.from("assessment_questions").select("id,prompt_markdown,question_type,options,points,sort_order")
       .eq("assessment_id", assessment.id).order("sort_order"),
-    supabase.from("assessment_attempts").select("id,status,percentage,passed,requires_manual_review")
+    supabase.from("assessment_attempts").select("id,status,started_at,percentage,passed,requires_manual_review")
       .eq("assessment_id", assessment.id).eq("user_id", user.id).order("attempt_number", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
@@ -47,6 +47,6 @@ export default async function AssessmentPage({ params }: Props) {
   return <main className="course-page assessment-page">
     <header className="header"><Link className="wordmark" href="/"><span className="mark">G</span><span>GEMVERSITY</span></Link><nav><Link href="/academy">Academy</Link><Link href="/dashboard">My learning</Link></nav><Link className="header-cta" href={`/academy/${slug}`}>Course overview</Link></header>
     <section className="lesson-hero"><Link className="lesson-back" href={`/academy/${slug}`}>Back to {course.title}</Link><p className="eyebrow">{assessment.assessment_type.toUpperCase()} ASSESSMENT</p><h1>{assessment.title}</h1><p>{assessment.description}</p><div className="course-facts"><span>{questions?.length ?? 0} QUESTIONS</span><span>PASS MARK {assessment.pass_percentage}%</span><span>{assessment.time_limit_minutes ? `${assessment.time_limit_minutes} MINUTES` : "UNTIMED"}</span></div></section>
-    <section className="assessment-content"><AssessmentRunner assessmentId={assessment.id} questions={(questions ?? []) as any} attempt={attempt as any} initialAnswers={initialAnswers} /></section>
+    <section className="assessment-content"><AssessmentRunner assessmentId={assessment.id} questions={(questions ?? []) as any} timeLimitMinutes={assessment.time_limit_minutes} attempt={attempt as any} initialAnswers={initialAnswers} /></section>
   </main>;
 }
