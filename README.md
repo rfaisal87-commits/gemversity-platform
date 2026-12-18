@@ -11,7 +11,7 @@ Gemversity is a connected digital platform for knowledge, professional developme
 - `/academy` — initial Academy learning-pathway page
 - `/knowledge` — free Knowledge Library landing page
 
-These pages currently contain static preview content. Authentication, database persistence, course video, search indexing, assessments, payment processing and credential issuance are not yet connected.
+These pages currently contain static preview content. The repository now includes the first Supabase backend scaffold and passwordless sign-in UI. A live Supabase project, database deployment, email configuration, course video, search indexing, assessments, payment processing and credential issuance are not yet connected.
 
 ## Product principles
 - Keep the core knowledge library free and globally accessible.
