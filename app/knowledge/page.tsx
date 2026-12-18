@@ -1,3 +1,5 @@
+import "../subpage.css";
+
 const subjects = [
   { title: "Diamond knowledge", description: "Terminology, the 4Cs, grading concepts, treatments and disclosure.", tag: "DIAMONDS" },
   { title: "Gold knowledge", description: "Karat and fineness, alloys, hallmarking concepts and jewellery care.", tag: "GOLD" },
