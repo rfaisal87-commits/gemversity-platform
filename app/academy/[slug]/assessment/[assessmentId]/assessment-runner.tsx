@@ -28,6 +28,7 @@ type Props = {
   timeLimitMinutes: number | null;
   attempt: Attempt | null;
   initialAnswers: Record<string, unknown>;
+  canRetake: boolean;
 };
 
 function optionsFor(question: Question): { value: string; label: string }[] {
@@ -42,7 +43,7 @@ function optionsFor(question: Question): { value: string; label: string }[] {
 }
 
 export default function AssessmentRunner({
-  assessmentId, questions, timeLimitMinutes, attempt: initialAttempt, initialAnswers,
+  assessmentId, questions, timeLimitMinutes, attempt: initialAttempt, initialAnswers, canRetake,
 }: Props) {
   const [attempt, setAttempt] = useState<Attempt | null>(initialAttempt);
   const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
@@ -152,6 +153,12 @@ export default function AssessmentRunner({
         : <p>Your result: <strong>{attempt.percentage ?? result?.percentage ?? "—"}%</strong></p>}
       {attempt.passed !== null ? <p>{attempt.passed ? "You have met the pass requirement." : "You have not yet met the pass requirement."}</p> : null}
       {attempt.instructor_feedback ? <div className="assessment-feedback"><p className="eyebrow">INSTRUCTOR FEEDBACK</p><p>{attempt.instructor_feedback}</p></div> : null}
+      {canRetake ? <button disabled={busy} onClick={() => {
+        setAttempt(null);
+        setAnswers({});
+        setResult(null);
+        setNotice("");
+      }}>Start another attempt</button> : <p>You have used all available attempts.</p>}
     </section>;
   }
 
